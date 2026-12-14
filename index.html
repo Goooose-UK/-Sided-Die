@@ -185,7 +185,7 @@
 
     <button id="rollButton" type="button">Roll the die</button>
     <p class="result" id="result" aria-live="polite">Your next instruction awaits.</p>
-    <p class="hint">Roll for a symbol, action, and two independently chosen words.</p>
+    <p class="hint">Roll for a symbol, action, and a randomly generated instruction.</p>
   </main>
 
   <script>
@@ -195,13 +195,24 @@
     const button = document.querySelector("#rollButton");
 
     const actions = ["say", "act", "scream", "whisper", "do"];
-    const words = [
-      "like", "a", "the", "my", "your", "tiny", "very", "fish", "person",
-      "wizard", "penguin", "captain", "dramatic", "invisible", "purple",
-      "suspicious", "awkwardly", "dance", "snack", "horse", "crown",
-      "pirate", "lava", "later", "mildly", "cheese", "robot", "fantastic",
-      "banana", "moon", "sleepy", "sparkly", "excellent", "mysterious",
-      "to", "behold", "become", "demand", "admire", "ride", "choose"
+
+    const wordGroups = {
+      pronouns: ["I", "we", "you"],
+      verbs: ["am", "want", "found", "became", "summon"],
+      adjectives: ["tiny", "sleepy", "dramatic", "mysterious", "sparkly"],
+      nouns: ["fish", "wizard", "penguin", "robot", "pirate"],
+      endings: ["today", "right now", "with confidence", "for no reason"]
+    };
+
+    function pick(list) {
+      return list[Math.floor(Math.random() * list.length)];
+    }
+
+    const templates = [
+      () => `${pick(wordGroups.pronouns)} ${pick(wordGroups.verbs)} a ${pick(wordGroups.adjectives)} ${pick(wordGroups.nouns)}`,
+      () => `pretend to be a ${pick(wordGroups.adjectives)} ${pick(wordGroups.nouns)}`,
+      () => `announce that ${pick(wordGroups.pronouns)} ${pick(wordGroups.verbs)} a ${pick(wordGroups.nouns)}`,
+      () => `${pick(wordGroups.verbs)} a ${pick(wordGroups.adjectives)} ${pick(wordGroups.nouns)} ${pick(wordGroups.endings)}`
     ];
 
     function randomUnicodeSymbol() {
@@ -215,11 +226,13 @@
       ];
 
       for (let tries = 0; tries < 40; tries++) {
-        const [start, end] = ranges[Math.floor(Math.random() * ranges.length)];
+        const [start, end] = pick(ranges);
         const point = start + Math.floor(Math.random() * (end - start + 1));
 
         if ((point >= 0xD800 && point <= 0xDFFF) ||
-            (point & 0xFFFF) >= 0xFFFE) continue;
+            (point & 0xFFFF) >= 0xFFFE) {
+          continue;
+        }
 
         const char = String.fromCodePoint(point);
         if (!/\s/.test(char)) return char;
@@ -228,24 +241,19 @@
       return "∞";
     }
 
-    function pick(list) {
-      return list[Math.floor(Math.random() * list.length)];
-    }
-
     function makeInstruction() {
       const symbol = randomUnicodeSymbol();
       const action = pick(actions);
+      const message = pick(templates)();
 
-      // Pick two words separately; the same word is allowed to appear twice.
-      const firstWord = pick(words);
-      const secondWord = pick(words);
-
-      faces.forEach(face => face.textContent = symbol);
+      faces.forEach(face => {
+        face.textContent = symbol;
+      });
 
       result.replaceChildren();
 
       const sentence = document.createElement("span");
-      sentence.textContent = `You must ${action} ${firstWord} ${secondWord}. `;
+      sentence.textContent = `You must ${action} ${message}. `;
 
       const marker = document.createElement("span");
       marker.className = "symbol";
@@ -260,13 +268,15 @@
 
       button.disabled = true;
       dieWrap.classList.remove("rolling");
-      void dieWrap.offsetWidth; // Restart the roll animation.
+      void dieWrap.offsetWidth;
       dieWrap.classList.add("rolling");
 
       let ticks = 0;
       const shuffle = setInterval(() => {
         const symbol = randomUnicodeSymbol();
-        faces.forEach(face => face.textContent = symbol);
+        faces.forEach(face => {
+          face.textContent = symbol;
+        });
         ticks++;
         if (ticks >= 14) clearInterval(shuffle);
       }, 90);
