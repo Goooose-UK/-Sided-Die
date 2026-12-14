@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Infinite Dice</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: system-ui, sans-serif;
+      background: #10111b;
+      color: #f3f1ff;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background:
+        radial-gradient(ellipse at 50% 20%, #29234a 0%, transparent 55%),
+        #10111b;
+    }
+
+    main {
+      width: min(100%, 580px);
+      text-align: center;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(2rem, 8vw, 3.5rem);
+      letter-spacing: -0.05em;
+    }
+
+    .subtitle { color: #aaa6c2; margin: 0 0 30px; }
+
+    .stage {
+      height: 220px;
+      display: grid;
+      place-items: center;
+      perspective: 800px;
+      margin-bottom: 25px;
+    }
+
+    .die {
+      width: 150px;
+      height: 150px;
+      display: grid;
+      place-items: center;
+      border: 1px solid #ffffff45;
+      border-radius: 28px;
+      background: linear-gradient(145deg, #a78bfa, #6145cf 65%, #39278a);
+      box-shadow: 0 20px 50px #0008, inset 6px 6px 18px #ffffff30,
+                  inset -8px -8px 20px #160c4e66;
+      color: white;
+      font-size: 3.7rem;
+      font-weight: 800;
+      overflow: hidden;
+      transform-style: preserve-3d;
+      user-select: none;
+    }
+
+    .die.rolling {
+      animation: tumble 1.05s cubic-bezier(.2,.8,.2,1);
+    }
+
+    @keyframes tumble {
+      0%   { transform: rotateX(0) rotateY(0) rotateZ(0) scale(1); }
+      25%  { transform: rotateX(210deg) rotateY(140deg) rotateZ(90deg) scale(.88); }
+      55%  { transform: rotateX(480deg) rotateY(330deg) rotateZ(220deg) scale(1.08); }
+      80%  { transform: rotateX(670deg) rotateY(510deg) rotateZ(350deg) scale(.95); }
+      100% { transform: rotateX(720deg) rotateY(720deg) rotateZ(360deg) scale(1); }
+    }
+
+    button {
+      border: 0;
+      border-radius: 14px;
+      padding: 14px 28px;
+      background: #a78bfa;
+      color: #171126;
+      font: inherit;
+      font-size: 1.05rem;
+      font-weight: 750;
+      cursor: pointer;
+      box-shadow: 0 8px 25px #0005;
+      transition: transform .15s, background .15s;
+    }
+
+    button:hover { background: #bba7ff; transform: translateY(-2px); }
+    button:active { transform: translateY(1px); }
+    button:disabled { cursor: wait; opacity: .7; }
+
+    .result {
+      min-height: 84px;
+      margin: 26px 0 0;
+      padding: 20px;
+      border: 1px solid #ffffff1c;
+      border-radius: 16px;
+      background: #ffffff08;
+      font-size: clamp(1.1rem, 4vw, 1.55rem);
+      font-weight: 650;
+      line-height: 1.45;
+    }
+
+    .hint { color: #88849f; font-size: .9rem; margin-top: 15px; }
+    .symbol { color: #c8b9ff; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Infinite Dice</h1>
+    <p class="subtitle">One roll. An endlessly strange instruction.</p>
+
+    <div class="stage">
+      <div class="die" id="die" aria-label="Ready to roll">∞</div>
+    </div>
+
+    <button id="rollButton" type="button">Roll the die</button>
+    <p class="result" id="result" aria-live="polite">Your next instruction awaits.</p>
+    <p class="hint">The die can land on any Unicode symbol.</p>
+  </main>
+
+  <script>
+    const die = document.querySelector("#die");
+    const result = document.querySelector("#result");
+    const button = document.querySelector("#rollButton");
+
+    const actions = ["say", "act", "scream", "whisper", "do"];
+    const phrases = [
+      ["I am", "a fish person"],
+      ["like", "a confused penguin"],
+      ["you are", "the captain now"],
+      ["this is", "my dramatic entrance"],
+      ["I have become", "a tiny wizard"],
+      ["the floor is", "actually lava"],
+      ["I demand", "more tiny hats"],
+      ["behold", "my invisible horse"],
+      ["I solemnly swear", "to snack later"],
+      ["everything is", "slightly suspicious"],
+      ["I was born", "to dance awkwardly"],
+      ["this meeting is", "now a pirate ship"],
+      ["I can hear", "the color purple"],
+      ["please admire", "my imaginary crown"],
+      ["we ride at", "mildly inconvenient dawn"],
+      ["today I choose", "maximum silliness"]
+    ];
+
+    // Pick a printable Unicode code point, skipping whitespace and controls.
+    function randomUnicodeSymbol() {
+      const ranges = [
+        [0x21, 0x7E],       // Basic Latin symbols and letters
+        [0xA1, 0x2FFF],      // Latin, Greek, punctuation, and more
+        [0x3001, 0xD7FF],    // CJK and many other scripts
+        [0xF900, 0xFDCF],
+        [0xFDF0, 0xFFFD],
+        [0x10000, 0x1FFFD]   // Supplementary symbols and scripts
+      ];
+
+      for (let tries = 0; tries < 30; tries++) {
+        const [start, end] = ranges[Math.floor(Math.random() * ranges.length)];
+        const point = start + Math.floor(Math.random() * (end - start + 1));
+
+        // Avoid surrogate code points and Unicode noncharacters.
+        if ((point >= 0xD800 && point <= 0xDFFF) ||
+            (point & 0xFFFF) >= 0xFFFE) continue;
+
+        const char = String.fromCodePoint(point);
+        if (!/\s/.test(char)) return char;
+      }
+      return "∞";
+    }
+
+    function makeInstruction() {
+      const action = actions[Math.floor(Math.random() * actions.length)];
+      const phrase = phrases[Math.floor(Math.random() * phrases.length)];
+      const symbol = randomUnicodeSymbol();
+
+      die.textContent = symbol;
+      die.setAttribute("aria-label", `Unicode symbol ${symbol}`);
+      result.replaceChildren();
+
+      const instruction = document.createElement("span");
+      instruction.textContent = `You must ${action} ${phrase[0]} ${phrase[1]}. `;
+
+      const marker = document.createElement("span");
+      marker.className = "symbol";
+      marker.textContent = `(${symbol})`;
+
+      result.append(instruction, marker);
+    }
+
+    button.addEventListener("click", () => {
+      if (button.disabled) return;
+
+      button.disabled = true;
+      die.classList.remove("rolling");
+      void die.offsetWidth; // Restart the animation on every roll.
+      die.classList.add("rolling");
+
+      // Change symbols during the roll, then reveal the final result.
+      let ticks = 0;
+      const shuffle = setInterval(() => {
+        die.textContent = randomUnicodeSymbol();
+        ticks++;
+        if (ticks >= 9) clearInterval(shuffle);
+      }, 90);
+
+      setTimeout(() => {
+        clearInterval(shuffle);
+        makeInstruction();
+        die.classList.remove("rolling");
+        button.disabled = false;
+      }, 1050);
+    });
+  </script>
+</body>
+</html>
