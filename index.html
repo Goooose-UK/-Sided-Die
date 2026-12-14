@@ -36,44 +36,96 @@
       letter-spacing: -0.05em;
     }
 
-    .subtitle { color: #aaa6c2; margin: 0 0 30px; }
+    .subtitle { color: #aaa6c2; margin: 0 0 20px; }
 
     .stage {
-      height: 220px;
+      height: 260px;
       display: grid;
       place-items: center;
-      perspective: 800px;
-      margin-bottom: 25px;
+      perspective: 850px;
+      perspective-origin: 50% 45%;
+      margin-bottom: 12px;
+    }
+
+    .die-wrap {
+      width: 150px;
+      height: 150px;
+      position: relative;
+      transform-style: preserve-3d;
+      animation: float 3s ease-in-out infinite;
     }
 
     .die {
-      width: 150px;
-      height: 150px;
+      position: absolute;
+      inset: 0;
       display: grid;
       place-items: center;
-      border: 1px solid #ffffff45;
-      border-radius: 28px;
-      background: linear-gradient(145deg, #a78bfa, #6145cf 65%, #39278a);
-      box-shadow: 0 20px 50px #0008, inset 6px 6px 18px #ffffff30,
-                  inset -8px -8px 20px #160c4e66;
-      color: white;
-      font-size: 3.7rem;
+      border: 2px solid #d5c8ff;
+      border-radius: 25px;
+      color: #fff;
+      font-size: 3.5rem;
       font-weight: 800;
+      background: linear-gradient(145deg, #bca8ff 0%, #7958ed 45%, #422b9f 100%);
+      box-shadow:
+        inset 5px 5px 12px #ffffff65,
+        inset -8px -9px 16px #21104f9c,
+        0 22px 35px #0008;
+      backface-visibility: hidden;
       overflow: hidden;
-      transform-style: preserve-3d;
       user-select: none;
     }
 
-    .die.rolling {
-      animation: tumble 1.05s cubic-bezier(.2,.8,.2,1);
+    .die::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, #fff5, transparent 40%, #160d4430);
+      pointer-events: none;
+    }
+
+    .die::before {
+      content: "";
+      position: absolute;
+      inset: 9px;
+      border: 1px solid #ffffff47;
+      border-radius: 18px;
+    }
+
+    .face-front  { transform: translateZ(75px); }
+    .face-back   { transform: rotateY(180deg) translateZ(75px); background: linear-gradient(145deg, #9273f3, #39228d); }
+    .face-right  { transform: rotateY(90deg) translateZ(75px); background: linear-gradient(145deg, #a58cf9, #5136b7); }
+    .face-left   { transform: rotateY(-90deg) translateZ(75px); background: linear-gradient(145deg, #8869e8, #38227f); }
+    .face-top    { transform: rotateX(90deg) translateZ(75px); background: linear-gradient(145deg, #c7b9ff, #7759dc); }
+    .face-bottom { transform: rotateX(-90deg) translateZ(75px); background: linear-gradient(145deg, #684ac7, #30206e); }
+
+    .die-wrap.rolling {
+      animation: tumble 1.5s cubic-bezier(.16,.75,.18,1) both;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0) rotateX(-10deg) rotateY(-15deg); }
+      50% { transform: translateY(-8px) rotateX(-13deg) rotateY(-8deg); }
     }
 
     @keyframes tumble {
-      0%   { transform: rotateX(0) rotateY(0) rotateZ(0) scale(1); }
-      25%  { transform: rotateX(210deg) rotateY(140deg) rotateZ(90deg) scale(.88); }
-      55%  { transform: rotateX(480deg) rotateY(330deg) rotateZ(220deg) scale(1.08); }
-      80%  { transform: rotateX(670deg) rotateY(510deg) rotateZ(350deg) scale(.95); }
-      100% { transform: rotateX(720deg) rotateY(720deg) rotateZ(360deg) scale(1); }
+      0% {
+        transform: translateY(0) rotateX(-10deg) rotateY(-15deg) rotateZ(0) scale(1);
+      }
+      18% {
+        transform: translateY(-35px) rotateX(180deg) rotateY(160deg) rotateZ(65deg) scale(1.08);
+      }
+      42% {
+        transform: translateY(5px) rotateX(440deg) rotateY(390deg) rotateZ(170deg) scale(.94);
+      }
+      68% {
+        transform: translateY(-20px) rotateX(700deg) rotateY(600deg) rotateZ(275deg) scale(1.05);
+      }
+      86% {
+        transform: translateY(2px) rotateX(840deg) rotateY(760deg) rotateZ(340deg) scale(.98);
+      }
+      100% {
+        transform: translateY(0) rotateX(900deg) rotateY(810deg) rotateZ(360deg) scale(1);
+      }
     }
 
     button {
@@ -108,113 +160,123 @@
 
     .hint { color: #88849f; font-size: .9rem; margin-top: 15px; }
     .symbol { color: #c8b9ff; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .die-wrap { animation: none; }
+      .die-wrap.rolling { animation-duration: .5s; }
+    }
   </style>
 </head>
 <body>
   <main>
     <h1>Infinite Dice</h1>
-    <p class="subtitle">One roll. An endlessly strange instruction.</p>
+    <p class="subtitle">Roll for an endlessly strange instruction.</p>
 
     <div class="stage">
-      <div class="die" id="die" aria-label="Ready to roll">∞</div>
+      <div class="die-wrap" id="dieWrap" aria-label="Unicode die">
+        <div class="die face-front">∞</div>
+        <div class="die face-back">∞</div>
+        <div class="die face-right">∞</div>
+        <div class="die face-left">∞</div>
+        <div class="die face-top">∞</div>
+        <div class="die face-bottom">∞</div>
+      </div>
     </div>
 
     <button id="rollButton" type="button">Roll the die</button>
     <p class="result" id="result" aria-live="polite">Your next instruction awaits.</p>
-    <p class="hint">The die can land on any Unicode symbol.</p>
+    <p class="hint">Roll for a symbol, action, and two independently chosen words.</p>
   </main>
 
   <script>
-    const die = document.querySelector("#die");
+    const dieWrap = document.querySelector("#dieWrap");
+    const faces = [...document.querySelectorAll(".die")];
     const result = document.querySelector("#result");
     const button = document.querySelector("#rollButton");
 
     const actions = ["say", "act", "scream", "whisper", "do"];
-    const phrases = [
-      ["I am", "a fish person"],
-      ["like", "a confused penguin"],
-      ["you are", "the captain now"],
-      ["this is", "my dramatic entrance"],
-      ["I have become", "a tiny wizard"],
-      ["the floor is", "actually lava"],
-      ["I demand", "more tiny hats"],
-      ["behold", "my invisible horse"],
-      ["I solemnly swear", "to snack later"],
-      ["everything is", "slightly suspicious"],
-      ["I was born", "to dance awkwardly"],
-      ["this meeting is", "now a pirate ship"],
-      ["I can hear", "the color purple"],
-      ["please admire", "my imaginary crown"],
-      ["we ride at", "mildly inconvenient dawn"],
-      ["today I choose", "maximum silliness"]
+    const words = [
+      "like", "a", "the", "my", "your", "tiny", "very", "fish", "person",
+      "wizard", "penguin", "captain", "dramatic", "invisible", "purple",
+      "suspicious", "awkwardly", "dance", "snack", "horse", "crown",
+      "pirate", "lava", "later", "mildly", "cheese", "robot", "fantastic",
+      "banana", "moon", "sleepy", "sparkly", "excellent", "mysterious",
+      "to", "behold", "become", "demand", "admire", "ride", "choose"
     ];
 
-    // Pick a printable Unicode code point, skipping whitespace and controls.
     function randomUnicodeSymbol() {
       const ranges = [
-        [0x21, 0x7E],       // Basic Latin symbols and letters
-        [0xA1, 0x2FFF],      // Latin, Greek, punctuation, and more
-        [0x3001, 0xD7FF],    // CJK and many other scripts
+        [0x21, 0x7E],
+        [0xA1, 0x2FFF],
+        [0x3001, 0xD7FF],
         [0xF900, 0xFDCF],
         [0xFDF0, 0xFFFD],
-        [0x10000, 0x1FFFD]   // Supplementary symbols and scripts
+        [0x10000, 0x1FFFD]
       ];
 
-      for (let tries = 0; tries < 30; tries++) {
+      for (let tries = 0; tries < 40; tries++) {
         const [start, end] = ranges[Math.floor(Math.random() * ranges.length)];
         const point = start + Math.floor(Math.random() * (end - start + 1));
 
-        // Avoid surrogate code points and Unicode noncharacters.
         if ((point >= 0xD800 && point <= 0xDFFF) ||
             (point & 0xFFFF) >= 0xFFFE) continue;
 
         const char = String.fromCodePoint(point);
         if (!/\s/.test(char)) return char;
       }
+
       return "∞";
     }
 
-    function makeInstruction() {
-      const action = actions[Math.floor(Math.random() * actions.length)];
-      const phrase = phrases[Math.floor(Math.random() * phrases.length)];
-      const symbol = randomUnicodeSymbol();
+    function pick(list) {
+      return list[Math.floor(Math.random() * list.length)];
+    }
 
-      die.textContent = symbol;
-      die.setAttribute("aria-label", `Unicode symbol ${symbol}`);
+    function makeInstruction() {
+      const symbol = randomUnicodeSymbol();
+      const action = pick(actions);
+
+      // Pick two words separately; the same word is allowed to appear twice.
+      const firstWord = pick(words);
+      const secondWord = pick(words);
+
+      faces.forEach(face => face.textContent = symbol);
+
       result.replaceChildren();
 
-      const instruction = document.createElement("span");
-      instruction.textContent = `You must ${action} ${phrase[0]} ${phrase[1]}. `;
+      const sentence = document.createElement("span");
+      sentence.textContent = `You must ${action} ${firstWord} ${secondWord}. `;
 
       const marker = document.createElement("span");
       marker.className = "symbol";
       marker.textContent = `(${symbol})`;
 
-      result.append(instruction, marker);
+      result.append(sentence, marker);
+      dieWrap.setAttribute("aria-label", `Unicode symbol ${symbol}`);
     }
 
     button.addEventListener("click", () => {
       if (button.disabled) return;
 
       button.disabled = true;
-      die.classList.remove("rolling");
-      void die.offsetWidth; // Restart the animation on every roll.
-      die.classList.add("rolling");
+      dieWrap.classList.remove("rolling");
+      void dieWrap.offsetWidth; // Restart the roll animation.
+      dieWrap.classList.add("rolling");
 
-      // Change symbols during the roll, then reveal the final result.
       let ticks = 0;
       const shuffle = setInterval(() => {
-        die.textContent = randomUnicodeSymbol();
+        const symbol = randomUnicodeSymbol();
+        faces.forEach(face => face.textContent = symbol);
         ticks++;
-        if (ticks >= 9) clearInterval(shuffle);
+        if (ticks >= 14) clearInterval(shuffle);
       }, 90);
 
       setTimeout(() => {
         clearInterval(shuffle);
         makeInstruction();
-        die.classList.remove("rolling");
+        dieWrap.classList.remove("rolling");
         button.disabled = false;
-      }, 1050);
+      }, 1500);
     });
   </script>
 </body>
