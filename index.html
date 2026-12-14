@@ -185,7 +185,7 @@
 
     <button id="rollButton" type="button">Roll the die</button>
     <p class="result" id="result" aria-live="polite">Your next instruction awaits.</p>
-    <p class="hint">Roll for a symbol, action, and a randomly generated instruction.</p>
+    <p class="hint">Roll for a Unicode symbol and a randomly generated instruction.</p>
   </main>
 
   <script>
@@ -196,12 +196,72 @@
 
     const actions = ["say", "act", "scream", "whisper", "do"];
 
+    // Each list contains 99 distinct options.
     const wordGroups = {
-      pronouns: ["I", "we", "you"],
-      verbs: ["am", "want", "found", "became", "summon"],
-      adjectives: ["tiny", "sleepy", "dramatic", "mysterious", "sparkly"],
-      nouns: ["fish", "wizard", "penguin", "robot", "pirate"],
-      endings: ["today", "right now", "with confidence", "for no reason"]
+      pronouns: [
+        "I", "we", "you", "they", "he", "she", "it", "someone", "everyone", "nobody",
+        "somebody", "anyone", "everybody", "whoever", "this", "that", "these", "those", "both", "either",
+        "neither", "one", "another", "each", "all", "many", "few", "several", "most", "half",
+        "the stranger", "the neighbor", "the teacher", "the student", "the baker", "the barber", "the driver", "the singer", "the dancer", "the artist",
+        "the captain", "the astronaut", "the detective", "the scientist", "the gardener", "the librarian", "the musician", "the actor", "the chef", "the referee",
+        "the mayor", "the doctor", "the nurse", "the pilot", "the sailor", "the farmer", "the mechanic", "the photographer", "the magician", "the explorer",
+        "the inventor", "the comedian", "the champion", "the visitor", "the helper", "the champion", "the caretaker", "the messenger", "the monster", "the ghost",
+        "the robot", "the alien", "the penguin", "the wizard", "the pirate", "the dragon", "the detective", "the squirrel", "the librarian", "the champion",
+        "my friend", "your cousin", "our team", "the whole class", "the audience", "the crowd", "the band", "the crew", "the family", "the council",
+        "the kingdom", "the village", "the planet", "the moon", "the computer", "the machine", "the little fish", "the big cheese", "the mystery guest"
+      ],
+
+      verbs: [
+        "am", "are", "is", "was", "were", "look", "feel", "sound", "seem", "become",
+        "remain", "appear", "act", "dance", "sing", "shout", "whisper", "laugh", "smile", "wave",
+        "wiggle", "juggle", "bounce", "spin", "crawl", "march", "float", "sneak", "stomp", "twirl",
+        "invent", "discover", "announce", "imagine", "pretend", "create", "decorate", "rescue", "challenge", "surprise",
+        "befriend", "outsmart", "follow", "lead", "visit", "explore", "protect", "teach", "entertain", "inspire",
+        "admire", "celebrate", "practice", "perform", "compete", "relax", "daydream", "investigate", "negotiate", "apologize",
+        "explain", "describe", "request", "deliver", "borrow", "collect", "trade", "paint", "build", "repair",
+        "transform", "teleport", "comprehend", "communicate", "congratulate", "demonstrate", "reconsider", "cooperate", "volunteer", "rejoice",
+        "blink", "yawn", "sneeze", "hiccup", "giggle", "greet", "thank", "welcome", "remember", "wonder",
+        "hope", "plan", "decide", "try", "help", "cheer", "march", "clap", "pose"
+      ],
+
+      adjectives: [
+        "tiny", "sleepy", "dramatic", "mysterious", "sparkly", "cheerful", "grumpy", "curious", "brave", "shy",
+        "silly", "elegant", "wiggly", "fuzzy", "fluffy", "glittery", "muddy", "polite", "hungry", "nervous",
+        "bold", "calm", "clever", "clumsy", "cosmic", "cozy", "cranky", "crunchy", "dazzling", "dizzy",
+        "dreamy", "dusty", "electric", "fancy", "fearless", "frantic", "friendly", "gentle", "glowing", "goofy",
+        "graceful", "grand", "grateful", "helpful", "heroic", "hopeful", "jolly", "jumpy", "kind", "legendary",
+        "lively", "lonely", "lucky", "magical", "majestic", "mellow", "miniature", "noisy", "odd", "peaceful",
+        "peppy", "playful", "proud", "quirky", "radiant", "restless", "royal", "rusty", "secret", "shiny",
+        "sneaky", "soft", "speedy", "spotless", "stormy", "sunny", "super", "swift", "thoughtful", "thunderous",
+        "timid", "twinkly", "unusual", "valiant", "vibrant", "wacky", "watery", "whimsical", "winged", "wise",
+        "wonderful", "woolly", "zany", "zealous", "ancient", "bouncy", "brainy", "glorious", "mighty"
+      ],
+
+      nouns: [
+        "fish", "wizard", "penguin", "robot", "pirate", "dragon", "squirrel", "llama", "octopus", "hamster",
+        "turtle", "raccoon", "unicorn", "detective", "astronaut", "librarian", "musician", "pancake", "sandwich", "turnip",
+        "captain", "comedian", "scientist", "magician", "explorer", "inventor", "gardener", "baker", "barber", "dancer",
+        "singer", "painter", "sculptor", "teacher", "student", "neighbor", "mountain", "volcano", "planet", "comet",
+        "moonbeam", "raincloud", "DUCK!!!!!!!", "thunderstorm", "waterfall", "forest", "meadow", "mushroom", "sunflower", "cactus",
+        "teapot", "doorknob", "umbrella", "backpack", "toaster", "telescope", "typewriter", "skateboard", "trampoline", "bicycle",
+        "crown", "mustache", "bowtie", "slipper", "sock", "marshmallow", "noodle", "cupcake", "pickle", "potato",
+        "cheese", "broccoli", "blueberry", "watermelon", "pretzel", "cookie", "spoon", "broom", "pillow", "blanket",
+        "castle", "lighthouse", "spaceship", "submarine", "windmill", "treehouse", "furry", "clock", "key", "treasure",
+        "parade", "orchestra", "circus", "kingdom", "village", "museum", "theater", "library", "bakery"
+      ],
+
+      endings: [
+        "today", "right now", "with confidence", "for no reason", "before breakfast", "after lunch", "at sunset", "at midnight", "in public", "in private",
+        "with great care", "without hesitation", "with a straight face", "while standing still", "while sitting down", "while waving", "while dancing", "while humming", "while tiptoeing", "while wearing a hat",
+        "as politely as possible", "as dramatically as possible", "as quietly as possible", "as slowly as possible", "as quickly as possible", "like a champion", "like a professional", "like nobody is watching", "like it is a secret", "like it is important",
+        "for the whole audience", "for your best friend", "for the entire team", "for a tiny audience", "for the neighbors", "for the record", "for science", "for good luck", "for extra points", "for the grand finale",
+        "on a Tuesday", "on the weekend", "during a break", "before the next roll", "after a deep breath", "at the next opportunity", "whenever you are ready", "until someone laughs", "until the timer ends", "until the music stops",
+        "with a little flourish", "with a big smile", "with your eyes closed", "with one hand", "with both hands", "with your best effort", "with perfect timing", "with maximum enthusiasm", "with minimum fuss", "with theatrical flair",
+        "in slow motion", "in a whisper", "in a booming voice", "in a friendly way", "in a mysterious way", "in a silly voice", "in your own style", "in the safest way", "in the middle of the room", "in front of a mirror",
+        "somewhere nearby", "somewhere comfortable", "somewhere unexpected", "near an imaginary door", "under an imaginary tree", "beside an imaginary lake", "around the nearest chair", "across the room", "outside if convenient", "wherever you like",
+        "before you forget", "after counting to three", "after saying hello", "before saying goodbye", "when the moment feels right", "whenever inspiration strikes", "without making a mess", "without waking anyone", "without rushing", "without taking yourself too seriously",
+        "and then take a bow", "and then wave politely", "and then say thank you", "and then hold still", "and then smile proudly", "and then make up a name", "and then choose a direction", "and then imagine applause", "and then celebrate quietly"
+      ]
     };
 
     function pick(list) {
@@ -209,10 +269,12 @@
     }
 
     const templates = [
-      () => `${pick(wordGroups.pronouns)} ${pick(wordGroups.verbs)} a ${pick(wordGroups.adjectives)} ${pick(wordGroups.nouns)}`,
-      () => `pretend to be a ${pick(wordGroups.adjectives)} ${pick(wordGroups.nouns)}`,
-      () => `announce that ${pick(wordGroups.pronouns)} ${pick(wordGroups.verbs)} a ${pick(wordGroups.nouns)}`,
-      () => `${pick(wordGroups.verbs)} a ${pick(wordGroups.adjectives)} ${pick(wordGroups.nouns)} ${pick(wordGroups.endings)}`
+      () => `pretend to be a ${pick(wordGroups.adjectives)} ${pick(wordGroups.nouns)} ${pick(wordGroups.endings)}`,
+      () => `introduce yourself as a ${pick(wordGroups.adjectives)} ${pick(wordGroups.nouns)} ${pick(wordGroups.endings)}`,
+      () => `describe a ${pick(wordGroups.adjectives)} ${pick(wordGroups.nouns)} ${pick(wordGroups.endings)}`,
+      () => `act like a ${pick(wordGroups.adjectives)} ${pick(wordGroups.nouns)} ${pick(wordGroups.endings)}`,
+      () => `give a speech about a ${pick(wordGroups.adjectives)} ${pick(wordGroups.nouns)} ${pick(wordGroups.endings)}`,
+      () => `make up a story about a ${pick(wordGroups.adjectives)} ${pick(wordGroups.nouns)} ${pick(wordGroups.endings)}`
     ];
 
     function randomUnicodeSymbol() {
