@@ -92,14 +92,29 @@
     }
 
     .face-front  { transform: translateZ(75px); }
-    .face-back   { transform: rotateY(180deg) translateZ(75px); background: linear-gradient(145deg, #9273f3, #39228d); }
-    .face-right  { transform: rotateY(90deg) translateZ(75px); background: linear-gradient(145deg, #a58cf9, #5136b7); }
-    .face-left   { transform: rotateY(-90deg) translateZ(75px); background: linear-gradient(145deg, #8869e8, #38227f); }
-    .face-top    { transform: rotateX(90deg) translateZ(75px); background: linear-gradient(145deg, #c7b9ff, #7759dc); }
-    .face-bottom { transform: rotateX(-90deg) translateZ(75px); background: linear-gradient(145deg, #684ac7, #30206e); }
+    .face-back   {
+      transform: rotateY(180deg) translateZ(75px);
+      background: linear-gradient(145deg, #9273f3, #39228d);
+    }
+    .face-right  {
+      transform: rotateY(90deg) translateZ(75px);
+      background: linear-gradient(145deg, #a58cf9, #5136b7);
+    }
+    .face-left   {
+      transform: rotateY(-90deg) translateZ(75px);
+      background: linear-gradient(145deg, #8869e8, #38227f);
+    }
+    .face-top    {
+      transform: rotateX(90deg) translateZ(75px);
+      background: linear-gradient(145deg, #c7b9ff, #7759dc);
+    }
+    .face-bottom {
+      transform: rotateX(-90deg) translateZ(75px);
+      background: linear-gradient(145deg, #684ac7, #30206e);
+    }
 
     .die-wrap.rolling {
-      animation: tumble 1.5s cubic-bezier(.16,.75,.18,1) both;
+      animation: tumble var(--roll-duration, 5s) cubic-bezier(.28,.05,.35,1) both;
     }
 
     @keyframes float {
@@ -111,20 +126,20 @@
       0% {
         transform: translateY(0) rotateX(-10deg) rotateY(-15deg) rotateZ(0) scale(1);
       }
-      18% {
-        transform: translateY(-35px) rotateX(180deg) rotateY(160deg) rotateZ(65deg) scale(1.08);
+      20% {
+        transform: translateY(-33px) rotateX(330deg) rotateY(270deg) rotateZ(100deg) scale(1.08);
       }
-      42% {
-        transform: translateY(5px) rotateX(440deg) rotateY(390deg) rotateZ(170deg) scale(.94);
+      45% {
+        transform: translateY(7px) rotateX(740deg) rotateY(620deg) rotateZ(220deg) scale(.94);
       }
-      68% {
-        transform: translateY(-20px) rotateX(700deg) rotateY(600deg) rotateZ(275deg) scale(1.05);
+      70% {
+        transform: translateY(-24px) rotateX(1120deg) rotateY(960deg) rotateZ(300deg) scale(1.05);
       }
-      86% {
-        transform: translateY(2px) rotateX(840deg) rotateY(760deg) rotateZ(340deg) scale(.98);
+      88% {
+        transform: translateY(3px) rotateX(1400deg) rotateY(1190deg) rotateZ(350deg) scale(.98);
       }
       100% {
-        transform: translateY(0) rotateX(900deg) rotateY(810deg) rotateZ(360deg) scale(1);
+        transform: translateY(0) rotateX(1440deg) rotateY(1260deg) rotateZ(360deg) scale(1);
       }
     }
 
@@ -185,7 +200,7 @@
 
     <button id="rollButton" type="button">Roll the die</button>
     <p class="result" id="result" aria-live="polite">Your next instruction awaits.</p>
-    <p class="hint">Roll for a Unicode symbol and a randomly generated instruction.</p>
+    <p class="hint">The roll takes 3–12 seconds.</p>
   </main>
 
   <script>
@@ -196,86 +211,94 @@
 
     const actions = ["say", "act", "scream", "whisper", "do"];
 
-    // Each list contains 99 distinct options.
     const wordGroups = {
-      pronouns: [
-        "I", "we", "you", "they", "he", "she", "it", "someone", "everyone", "nobody",
-        "somebody", "anyone", "everybody", "whoever", "this", "that", "these", "those", "both", "either",
-        "neither", "one", "another", "each", "all", "many", "few", "several", "most", "half",
-        "the stranger", "the neighbor", "the teacher", "the student", "the baker", "the barber", "the driver", "the singer", "the dancer", "the artist",
-        "the captain", "the astronaut", "the detective", "the scientist", "the gardener", "the librarian", "the musician", "the actor", "the chef", "the referee",
-        "the mayor", "the doctor", "the nurse", "the pilot", "the sailor", "the farmer", "the mechanic", "the photographer", "the magician", "the explorer",
-        "the inventor", "the comedian", "the champion", "the visitor", "the helper", "the champion", "the caretaker", "the messenger", "the monster", "the ghost",
-        "the robot", "the alien", "the penguin", "the wizard", "the pirate", "the dragon", "the detective", "the squirrel", "the librarian", "the champion",
-        "my friend", "your cousin", "our team", "the whole class", "the audience", "the crowd", "the band", "the crew", "the family", "the council",
-        "the kingdom", "the village", "the planet", "the moon", "the computer", "the machine", "the little fish", "the big cheese", "the mystery guest"
-      ],
-
-      verbs: [
-        "am", "are", "is", "was", "were", "look", "feel", "sound", "seem", "become",
-        "remain", "appear", "act", "dance", "sing", "shout", "whisper", "laugh", "smile", "wave",
-        "wiggle", "juggle", "bounce", "spin", "crawl", "march", "float", "sneak", "stomp", "twirl",
-        "invent", "discover", "announce", "imagine", "pretend", "create", "decorate", "rescue", "challenge", "surprise",
-        "befriend", "outsmart", "follow", "lead", "visit", "explore", "protect", "teach", "entertain", "inspire",
-        "admire", "celebrate", "practice", "perform", "compete", "relax", "daydream", "investigate", "negotiate", "apologize",
-        "explain", "describe", "request", "deliver", "borrow", "collect", "trade", "paint", "build", "repair",
-        "transform", "teleport", "comprehend", "communicate", "congratulate", "demonstrate", "reconsider", "cooperate", "volunteer", "rejoice",
-        "blink", "yawn", "sneeze", "hiccup", "giggle", "greet", "thank", "welcome", "remember", "wonder",
-        "hope", "plan", "decide", "try", "help", "cheer", "march", "clap", "pose"
-      ],
-
       adjectives: [
-        "tiny", "sleepy", "dramatic", "mysterious", "sparkly", "cheerful", "grumpy", "curious", "brave", "shy",
-        "silly", "elegant", "wiggly", "fuzzy", "fluffy", "glittery", "muddy", "polite", "hungry", "nervous",
-        "bold", "calm", "clever", "clumsy", "cosmic", "cozy", "cranky", "crunchy", "dazzling", "dizzy",
-        "dreamy", "dusty", "electric", "fancy", "fearless", "frantic", "friendly", "gentle", "glowing", "goofy",
-        "graceful", "grand", "grateful", "helpful", "heroic", "hopeful", "jolly", "jumpy", "kind", "legendary",
-        "lively", "lonely", "lucky", "magical", "majestic", "mellow", "miniature", "noisy", "odd", "peaceful",
-        "peppy", "playful", "proud", "quirky", "radiant", "restless", "royal", "rusty", "secret", "shiny",
-        "sneaky", "soft", "speedy", "spotless", "stormy", "sunny", "super", "swift", "thoughtful", "thunderous",
-        "timid", "twinkly", "unusual", "valiant", "vibrant", "wacky", "watery", "whimsical", "winged", "wise",
-        "wonderful", "woolly", "zany", "zealous", "ancient", "bouncy", "brainy", "glorious", "mighty"
+        "tiny", "sleepy", "dramatic", "mysterious", "sparkly", "cheerful",
+        "grumpy", "curious", "brave", "shy", "silly", "elegant", "wiggly",
+        "fuzzy", "fluffy", "glittery", "muddy", "polite", "hungry", "nervous",
+        "bold", "calm", "clever", "clumsy", "cosmic", "cozy", "cranky",
+        "crunchy", "dazzling", "dizzy", "dreamy", "dusty", "electric", "fancy",
+        "fearless", "frantic", "friendly", "gentle", "glowing", "goofy",
+        "graceful", "grand", "grateful", "helpful", "heroic", "hopeful", "jolly",
+        "jumpy", "kind", "legendary", "lively", "lonely", "lucky", "magical",
+        "majestic", "mellow", "miniature", "noisy", "odd", "peaceful", "peppy",
+        "playful", "proud", "quirky", "radiant", "restless", "royal", "rusty",
+        "secret", "shiny", "sneaky", "soft", "speedy", "spotless", "stormy",
+        "sunny", "super", "swift", "thoughtful", "thunderous", "timid",
+        "twinkly", "unusual", "valiant", "vibrant", "wacky", "watery",
+        "whimsical", "winged", "wise", "wonderful", "woolly", "zany", "zealous",
+        "ancient", "bouncy", "brainy", "glorious", "mighty"
       ],
 
       nouns: [
-        "fish", "wizard", "penguin", "robot", "pirate", "dragon", "squirrel", "llama", "octopus", "hamster",
-        "turtle", "raccoon", "unicorn", "detective", "astronaut", "librarian", "musician", "pancake", "sandwich", "turnip",
-        "captain", "comedian", "scientist", "magician", "explorer", "inventor", "gardener", "baker", "barber", "dancer",
-        "singer", "painter", "sculptor", "teacher", "student", "neighbor", "mountain", "volcano", "planet", "comet",
-        "moonbeam", "raincloud", "DUCK!!!!!!!", "thunderstorm", "waterfall", "forest", "meadow", "mushroom", "sunflower", "cactus",
-        "teapot", "doorknob", "umbrella", "backpack", "toaster", "telescope", "typewriter", "skateboard", "trampoline", "bicycle",
-        "crown", "mustache", "bowtie", "slipper", "sock", "marshmallow", "noodle", "cupcake", "pickle", "potato",
-        "cheese", "broccoli", "blueberry", "watermelon", "pretzel", "cookie", "spoon", "broom", "pillow", "blanket",
-        "castle", "lighthouse", "spaceship", "submarine", "windmill", "treehouse", "furry", "clock", "key", "treasure",
-        "parade", "orchestra", "circus", "kingdom", "village", "museum", "theater", "library", "bakery"
+        "fish", "wizard", "penguin", "robot", "pirate", "dragon", "squirrel",
+        "llama", "octopus", "hamster", "turtle", "raccoon", "unicorn",
+        "detective", "astronaut", "librarian", "musician", "pancake", "sandwich",
+        "turnip", "captain", "comedian", "scientist", "magician", "explorer",
+        "inventor", "gardener", "baker", "barber", "dancer", "singer", "painter",
+        "sculptor", "teacher", "student", "neighbor", "mountain", "volcano",
+        "planet", "comet", "moonbeam", "raincloud", "snowflake", "thunderstorm",
+        "waterfall", "forest", "meadow", "mushroom", "sunflower", "cactus",
+        "teapot", "doorknob", "umbrella", "backpack", "toaster", "telescope",
+        "typewriter", "skateboard", "trampoline", "bicycle", "crown", "mustache",
+        "bowtie", "slipper", "sock", "marshmallow", "noodle", "cupcake", "pickle",
+        "potato", "cheese", "broccoli", "blueberry", "watermelon", "pretzel",
+        "cookie", "spoon", "broom", "pillow", "blanket", "castle", "lighthouse",
+        "spaceship", "submarine", "windmill", "treehouse", "fountain", "clock",
+        "key", "treasure", "parade", "orchestra", "circus", "kingdom", "village",
+        "museum", "theater", "library", "bakery"
       ],
 
       endings: [
-        "today", "right now", "with confidence", "for no reason", "before breakfast", "after lunch", "at sunset", "at midnight", "in public", "in private",
-        "with great care", "without hesitation", "with a straight face", "while standing still", "while sitting down", "while waving", "while dancing", "while humming", "while tiptoeing", "while wearing a hat",
-        "as politely as possible", "as dramatically as possible", "as quietly as possible", "as slowly as possible", "as quickly as possible", "like a champion", "like a professional", "like nobody is watching", "like it is a secret", "like it is important",
-        "for the whole audience", "for your best friend", "for the entire team", "for a tiny audience", "for the neighbors", "for the record", "for science", "for good luck", "for extra points", "for the grand finale",
-        "on a Tuesday", "on the weekend", "during a break", "before the next roll", "after a deep breath", "at the next opportunity", "whenever you are ready", "until someone laughs", "until the timer ends", "until the music stops",
-        "with a little flourish", "with a big smile", "with your eyes closed", "with one hand", "with both hands", "with your best effort", "with perfect timing", "with maximum enthusiasm", "with minimum fuss", "with theatrical flair",
-        "in slow motion", "in a whisper", "in a booming voice", "in a friendly way", "in a mysterious way", "in a silly voice", "in your own style", "in the safest way", "in the middle of the room", "in front of a mirror",
-        "somewhere nearby", "somewhere comfortable", "somewhere unexpected", "near an imaginary door", "under an imaginary tree", "beside an imaginary lake", "around the nearest chair", "across the room", "outside if convenient", "wherever you like",
-        "before you forget", "after counting to three", "after saying hello", "before saying goodbye", "when the moment feels right", "whenever inspiration strikes", "without making a mess", "without waking anyone", "without rushing", "without taking yourself too seriously",
-        "and then take a bow", "and then wave politely", "and then say thank you", "and then hold still", "and then smile proudly", "and then make up a name", "and then choose a direction", "and then imagine applause", "and then celebrate quietly"
+        "today", "right now", "with confidence", "for no reason",
+        "before breakfast", "after lunch", "at sunset", "at midnight",
+        "in public", "in private", "with great care", "without hesitation",
+        "with a straight face", "while standing still", "while sitting down",
+        "while waving", "while dancing", "while humming", "while tiptoeing",
+        "while wearing a hat", "as politely as possible",
+        "as dramatically as possible", "as quietly as possible",
+        "as slowly as possible", "as quickly as possible", "like a champion",
+        "like a professional", "like nobody is watching", "like it is a secret",
+        "like it is important", "for the whole audience", "for your best friend",
+        "for the entire team", "for a tiny audience", "for the neighbors",
+        "for the record", "for science", "for good luck", "for extra points",
+        "for the grand finale", "on a Tuesday", "on the weekend", "during a break",
+        "before the next roll", "after a deep breath", "at the next opportunity",
+        "whenever you are ready", "until someone laughs", "until the timer ends",
+        "with a little flourish", "with a big smile", "with your eyes closed",
+        "with one hand", "with both hands", "with your best effort",
+        "with perfect timing", "with maximum enthusiasm", "with minimum fuss",
+        "with theatrical flair", "in slow motion", "in a whisper",
+        "in a booming voice", "in a friendly way", "in a mysterious way",
+        "in a silly voice", "in your own style", "in the safest way",
+        "in the middle of the room", "in front of a mirror", "somewhere nearby",
+        "somewhere comfortable", "somewhere unexpected", "near an imaginary door",
+        "under an imaginary tree", "beside an imaginary lake",
+        "around the nearest chair", "across the room", "outside if convenient",
+        "wherever you like", "before you forget", "after counting to three",
+        "after saying hello", "before saying goodbye", "when the moment feels right",
+        "whenever inspiration strikes", "without making a mess",
+        "without waking anyone", "without rushing",
+        "without taking yourself too seriously", "and then take a bow",
+        "and then wave politely", "and then say thank you", "and then hold still",
+        "and then smile proudly", "and then make up a name",
+        "and then choose a direction", "and then imagine applause",
+        "and then celebrate quietly"
       ]
     };
+
+    const templates = [
+      () => `pretend to be a ${pick(wordGroups.adjectives)} ${pick(wordGroups.nouns)}`,
+      () => `introduce yourself as a ${pick(wordGroups.adjectives)} ${pick(wordGroups.nouns)}`,
+      () => `describe a ${pick(wordGroups.adjectives)} ${pick(wordGroups.nouns)}`,
+      () => `act like a ${pick(wordGroups.adjectives)} ${pick(wordGroups.nouns)}`,
+      () => `give a speech about a ${pick(wordGroups.adjectives)} ${pick(wordGroups.nouns)}`,
+      () => `make up a story about a ${pick(wordGroups.adjectives)} ${pick(wordGroups.nouns)}`
+    ];
 
     function pick(list) {
       return list[Math.floor(Math.random() * list.length)];
     }
-
-    const templates = [
-      () => `pretend to be a ${pick(wordGroups.adjectives)} ${pick(wordGroups.nouns)} ${pick(wordGroups.endings)}`,
-      () => `introduce yourself as a ${pick(wordGroups.adjectives)} ${pick(wordGroups.nouns)} ${pick(wordGroups.endings)}`,
-      () => `describe a ${pick(wordGroups.adjectives)} ${pick(wordGroups.nouns)} ${pick(wordGroups.endings)}`,
-      () => `act like a ${pick(wordGroups.adjectives)} ${pick(wordGroups.nouns)} ${pick(wordGroups.endings)}`,
-      () => `give a speech about a ${pick(wordGroups.adjectives)} ${pick(wordGroups.nouns)} ${pick(wordGroups.endings)}`,
-      () => `make up a story about a ${pick(wordGroups.adjectives)} ${pick(wordGroups.nouns)} ${pick(wordGroups.endings)}`
-    ];
 
     function randomUnicodeSymbol() {
       const ranges = [
@@ -292,24 +315,94 @@
         const point = start + Math.floor(Math.random() * (end - start + 1));
 
         if ((point >= 0xD800 && point <= 0xDFFF) ||
-            (point & 0xFFFF) >= 0xFFFE) {
-          continue;
-        }
+            (point & 0xFFFF) >= 0xFFFE) continue;
 
-        const char = String.fromCodePoint(point);
-        if (!/\s/.test(char)) return char;
+        const character = String.fromCodePoint(point);
+        if (!/\s/.test(character)) return character;
       }
 
       return "∞";
     }
 
-    function makeInstruction() {
-      const symbol = randomUnicodeSymbol();
-      const action = pick(actions);
-      const message = pick(templates)();
+    /*
+      Each face's local outward direction:
+      front +Z, back -Z, right +X, left -X, top +Y, bottom -Y.
 
+      The die's animated transform rotates these directions into the camera's
+      coordinate space. A face is visible when its rotated direction points
+      toward the camera (positive Z). Only faces pointing away are changed.
+    */
+    const faceNormals = [
+      { element: faces[0], normal: [0, 0, 1] },
+      { element: faces[1], normal: [0, 0, -1] },
+      { element: faces[2], normal: [1, 0, 0] },
+      { element: faces[3], normal: [-1, 0, 0] },
+      { element: faces[4], normal: [0, 1, 0] },
+      { element: faces[5], normal: [0, -1, 0] }
+    ];
+
+    function getRotationAngles() {
+      const styles = getComputedStyle(dieWrap);
+      const matrix = new DOMMatrixReadOnly(styles.transform);
+
+      // Extract Euler angles from the current 3D transform matrix.
+      const sy = Math.max(-1, Math.min(1, -matrix.m31));
+      const y = Math.asin(sy);
+      const cy = Math.cos(y);
+
+      let x;
+      let z;
+
+      if (Math.abs(cy) > 0.0001) {
+        x = Math.atan2(matrix.m32, matrix.m33);
+        z = Math.atan2(matrix.m21, matrix.m11);
+      } else {
+        x = Math.atan2(-matrix.m23, matrix.m22);
+        z = 0;
+      }
+
+      return { x, y, z };
+    }
+
+    function isFaceVisible(normal, angles) {
+      const { x, y, z } = angles;
+
+      // Apply the die's X, then Y, then Z rotation to the face normal.
+      let [nx, ny, nz] = normal;
+
+      const x1 = nx;
+      const y1 = ny * Math.cos(x) - nz * Math.sin(x);
+      const z1 = ny * Math.sin(x) + nz * Math.cos(x);
+
+      const x2 = x1 * Math.cos(y) + z1 * Math.sin(y);
+      const y2 = y1;
+      const z2 = -x1 * Math.sin(y) + z1 * Math.cos(y);
+
+      const x3 = x2 * Math.cos(z) - y2 * Math.sin(z);
+      const z3 = x2 * Math.sin(z) + z2 * Math.cos(z);
+
+      return z3 > 0.05;
+    }
+
+    function updateHiddenFaces() {
+      const angles = getRotationAngles();
+
+      for (const face of faceNormals) {
+        if (!isFaceVisible(face.normal, angles)) {
+          face.element.textContent = randomUnicodeSymbol();
+        }
+      }
+    }
+
+    function makeInstruction(finalSymbol) {
+      const action = pick(actions);
+      const ending = pick(wordGroups.endings);
+      const template = pick(templates);
+      const message = `${template()} ${ending}`;
+
+      // Settle the die on one final symbol across all six faces.
       faces.forEach(face => {
-        face.textContent = symbol;
+        face.textContent = finalSymbol;
       });
 
       result.replaceChildren();
@@ -319,36 +412,46 @@
 
       const marker = document.createElement("span");
       marker.className = "symbol";
-      marker.textContent = `(${symbol})`;
+      marker.textContent = `(${finalSymbol})`;
 
       result.append(sentence, marker);
-      dieWrap.setAttribute("aria-label", `Unicode symbol ${symbol}`);
+      dieWrap.setAttribute("aria-label", `Unicode symbol ${finalSymbol}`);
     }
+
+    let animationFrame;
+    let rollTimeout;
 
     button.addEventListener("click", () => {
       if (button.disabled) return;
 
       button.disabled = true;
+
+      const duration = 3000 + Math.random() * 9000;
+      const finalSymbol = randomUnicodeSymbol();
+
+      dieWrap.style.setProperty("--roll-duration", `${duration}ms`);
       dieWrap.classList.remove("rolling");
       void dieWrap.offsetWidth;
       dieWrap.classList.add("rolling");
 
-      let ticks = 0;
-      const shuffle = setInterval(() => {
-        const symbol = randomUnicodeSymbol();
-        faces.forEach(face => {
-          face.textContent = symbol;
-        });
-        ticks++;
-        if (ticks >= 14) clearInterval(shuffle);
-      }, 90);
+      const startedAt = performance.now();
 
-      setTimeout(() => {
-        clearInterval(shuffle);
-        makeInstruction();
+      function rollFrame(now) {
+        updateHiddenFaces();
+
+        if (now - startedAt < duration) {
+          animationFrame = requestAnimationFrame(rollFrame);
+        }
+      }
+
+      animationFrame = requestAnimationFrame(rollFrame);
+
+      rollTimeout = setTimeout(() => {
+        cancelAnimationFrame(animationFrame);
+        makeInstruction(finalSymbol);
         dieWrap.classList.remove("rolling");
         button.disabled = false;
-      }, 1500);
+      }, duration);
     });
   </script>
 </body>
